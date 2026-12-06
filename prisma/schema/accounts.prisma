@@ -1,0 +1,112 @@
+enum AdminRole {
+    ADMIN
+    SUPERADMIN
+}
+
+enum AdminStatus {
+    SUSPENDED
+    PENDING
+    ACTIVE
+}
+
+enum ShopStatus {
+    SUSPENDED
+    ACTIVE
+}
+
+enum SupplierStatus {
+    SUSPENDED
+    PENDING
+    ACTIVE
+    REJECTED
+}
+
+enum UserType {
+    ADMIN
+    SHOP
+    SUPPLIER
+}
+
+enum OtpPurpose {
+    PASSWORD_RESET
+    EMAIL_VERIFICATION
+}
+
+model Admin {
+    id           String      @id @default(uuid()) @db.Uuid
+    name         String
+    role         AdminRole   @default(ADMIN)
+    email        String      @unique
+    passwordHash String      @map("password_hash")
+    status       AdminStatus @default(ACTIVE)
+    createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+    updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+    @@index([name])
+    @@map("admin")
+}
+
+model Shop {
+    id            String     @id @default(uuid()) @db.Uuid
+    shopName      String     @map("shop_name")
+    ownerName     String     @map("owner_name")
+    email         String     @unique
+    passwordHash  String     @map("password_hash")
+    imagePath     String?    @map("image_path")
+    phone         String
+    address       String
+    status        ShopStatus @default(ACTIVE)
+    emailVerified Boolean    @default(false) @map("email_verified")
+    createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+    updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+    order Order[]
+
+    @@index([shopName])
+    @@map("shop")
+}
+
+model Supplier {
+    id            String         @id @default(uuid()) @db.Uuid
+    companyName   String         @map("company_name")
+    contactName   String         @map("contact_name")
+    email         String         @unique
+    passwordHash  String         @map("password_hash")
+    imagePath     String?        @map("image_path")
+    phone         String
+    address       String
+    status        SupplierStatus @default(PENDING)
+    emailVerified Boolean        @default(false) @map("email_verified")
+    createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+    updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+    products           Product[]
+    supplierCategories SupplierCategory[]
+    order              Order[]
+
+    @@index([companyName])
+    @@map("supplier")
+}
+
+model Session {
+    sid    String   @id
+    sess   Json
+    expire DateTime @db.Timestamptz(3)
+
+    @@index([expire])
+    @@map("sessions")
+}
+
+model Otp {
+    id        String     @id @default(uuid()) @db.Uuid
+    userType  UserType   @map("user_type")
+    userId    String     @map("user_id") @db.Uuid
+    purpose   OtpPurpose @default(PASSWORD_RESET)
+    otpHash   String     @map("otp_hash")
+    attempts  Int        @default(0)
+    expiresAt DateTime   @map("expires_at") @db.Timestamptz(3)
+    createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+    @@unique([userType, userId, purpose])
+    @@map("otp")
+}
