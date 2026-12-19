@@ -28,7 +28,7 @@ export function createSessionMiddleware(config: ConfigService) {
 
     const sessionMiddleware = session({
         name: SESSION_COOKIE,
-        secret: config.getOrThrow<string>("SESSION_SECRET"),
+        secret: config.get<string>("SESSION_SECRET")!,
         resave: false,
         saveUninitialized: false,
         rolling: false,

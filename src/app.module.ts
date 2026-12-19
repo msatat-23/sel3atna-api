@@ -14,6 +14,12 @@ import { SupplierAuthModule } from './auth/supplier.module';
 import { AdminsModule } from './admins/admins.module';
 import { ShopsModule } from './shops/shops.module';
 import { SuppliersModule } from './suppliers/suppliers.module';
+import { CategoriesModule } from './categories/categories.module';
+import { ProductsModule } from './products/products.module';
+import { OrdersModule } from './orders/orders.module';
+import { MessagesModule } from './messages/messages.module';
+import { RealtimeModule } from './realtime/realtime.module';
+import { AppCacheModule } from './cache/cache.module';
 
 @Module({
   imports: [
@@ -31,7 +37,13 @@ import { SuppliersModule } from './suppliers/suppliers.module';
     OtpModule,
     AdminsModule,
     ShopsModule,
-    SuppliersModule
+    SuppliersModule,
+    CategoriesModule,
+    ProductsModule,
+    OrdersModule,
+    MessagesModule,
+    RealtimeModule,
+    AppCacheModule
   ],
   controllers: [AppController],
   providers: [

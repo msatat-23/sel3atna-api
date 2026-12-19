@@ -18,4 +18,5 @@ export const envValidation = Joi.object({
     "MAIL_FROM": Joi.string().email().required(),
     "MAIL_FROM_NAME": Joi.string().default("SEL3ATNA"),
     "OTP_SECRET": Joi.string().min(32).required(),
+    "REDIS_URL": Joi.string().uri({ scheme: ["redis", "rediss"] }).required(),
 });

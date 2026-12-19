@@ -4,6 +4,7 @@ import { OtpService } from '../auth/otp.service';
 import { ShopStatus } from '../generated/prisma/client';
 import { ListShopsDto } from './dto/list-shops.dto';
 import { UpdateShopProfileDto } from './dto/update-shop-profile.dto';
+import { deleteImage } from '../common/uploads/image-upload';
 
 type ShopAction = 'suspend' | 'activate';
 
@@ -11,6 +12,17 @@ const TRANSITIONS: Record<ShopAction, { from: ShopStatus; to: ShopStatus }> = {
     suspend: { from: 'ACTIVE', to: 'SUSPENDED' },
     activate: { from: 'SUSPENDED', to: 'ACTIVE' },
 };
+
+const PROFILE_SELECT = {
+    id: true,
+    shopName: true,
+    ownerName: true,
+    email: true,
+    phone: true,
+    address: true,
+    imagePath: true,
+    status: true,
+} as const;
 
 @Injectable()
 export class ShopsService {
@@ -77,17 +89,51 @@ export class ShopsService {
         return this.prisma.shop.update({
             where: { id },
             data: dto,
-            select: {
-                id: true,
-                shopName: true,
-                ownerName: true,
-                email: true,
-                phone: true,
-                address: true,
-                imagePath: true,
-                status: true,
-            },
+            select: PROFILE_SELECT,
         });
+    };
+
+    async setImage(id: string, filename: string) {
+
+        const imagePath = `shops/${filename}`;
+
+        try {
+            const { imagePath: oldPath } = await this.prisma.shop.findUniqueOrThrow({
+                where: { id },
+                select: { imagePath: true },
+            });
+
+            const shop = await this.prisma.shop.update({
+                where: { id },
+                data: { imagePath },
+                select: PROFILE_SELECT,
+            });
+
+            void deleteImage(oldPath);
+
+            return shop;
+        } catch (error) {
+            await deleteImage(imagePath);
+            throw error;
+        }
+    };
+
+    async removeImage(id: string) {
+
+        const { imagePath } = await this.prisma.shop.findUniqueOrThrow({
+            where: { id },
+            select: { imagePath: true },
+        });
+
+        const shop = await this.prisma.shop.update({
+            where: { id },
+            data: { imagePath: null },
+            select: PROFILE_SELECT,
+        });
+
+        void deleteImage(imagePath);
+
+        return shop;
     };
 
 };

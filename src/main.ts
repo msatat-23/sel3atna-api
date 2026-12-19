@@ -5,6 +5,10 @@ import { ConfigService } from '@nestjs/config';
 import { createSessionMiddleware } from './session/session.config';
 import { setUpSwagger } from './config/swagger.config';
 import { ValidationPipe } from '@nestjs/common';
+import { UPLOADS_DIR } from './common/uploads/image-upload';
+import { WsAdapter } from "@nestjs/platform-ws";
+import { RealtimeGateway } from './realtime/realtime.gateway';
+
 
 async function bootstrap() {
 
@@ -15,7 +19,18 @@ async function bootstrap() {
 
   setUpSwagger(app, config);
 
-  app.use(createSessionMiddleware(config));
+  const sessionMiddleware = createSessionMiddleware(config);
+
+  app.use(sessionMiddleware);
+
+  app.useWebSocketAdapter(new WsAdapter(app));
+
+  app.get(RealtimeGateway).useSession(sessionMiddleware);
+
+  app.useStaticAssets(UPLOADS_DIR, {
+    prefix: '/uploads/',
+    setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
+  });
 
   app.useGlobalPipes(
     new ValidationPipe({
