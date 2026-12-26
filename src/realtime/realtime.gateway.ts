@@ -17,6 +17,8 @@ import { OrderStatus, Prisma, SenderType, UserType } from '../generated/prisma/c
 import { createSessionMiddleware } from '../session/session.config';
 import { WsErrorFilter } from './ws-error.filter';
 import { MESSAGE_SELECT } from '../messages/messages.service';
+import { ConfigService } from '@nestjs/config';
+import { isOriginAllowed, parseOrigins } from '../common/origins';
 
 type SessionMiddleware = ReturnType<typeof createSessionMiddleware>;
 
@@ -39,7 +41,14 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
 
     private readonly rates = new WeakMap<WebSocket, { start: number; count: number }>();
 
-    constructor(private readonly prisma: PrismaService) { }
+    private readonly allowedOrigins: string[];
+
+    constructor(
+        private readonly prisma: PrismaService,
+        config: ConfigService,
+    ) {
+        this.allowedOrigins = parseOrigins(config.get<string>('CORS_ORIGINS')!);
+    };
 
     useSession(middleware: SessionMiddleware) {
         this.sessionMiddleware = middleware;
@@ -48,6 +57,13 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     async handleConnection(client: WebSocket, req: IncomingMessage) {
 
         try {
+
+            // Cross-site WebSocket hijacking: SameSite=None sends the cookie from any site,
+            // so check which page opened the socket before touching the session.
+            if (!isOriginAllowed(req.headers.origin, this.allowedOrigins)) {
+                client.close(4403, 'Origin not allowed');
+                return;
+            }
 
             const auth = await this.readSession(req);
 

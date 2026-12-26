@@ -19,4 +19,7 @@ export const envValidation = Joi.object({
     "MAIL_FROM_NAME": Joi.string().default("SEL3ATNA"),
     "OTP_SECRET": Joi.string().min(32).required(),
     "REDIS_URL": Joi.string().uri({ scheme: ["redis", "rediss"] }).required(),
+    "CORS_ORIGINS": Joi.string().pattern(/^https?:\/\/[^\s,\/]+(,https?:\/\/[^\s,\/]+)*$/).required()
+        .messages({ "string.pattern.base": "\"CORS_ORIGINS\" must be comma-separated origins like http://localhost:5173 (no spaces, no path, no trailing slash)" }),
+    "TRUST_PROXY": Joi.number().integer().min(0).default(0),
 });

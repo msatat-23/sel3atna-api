@@ -20,6 +20,7 @@ import { OrdersModule } from './orders/orders.module';
 import { MessagesModule } from './messages/messages.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { AppCacheModule } from './cache/cache.module';
+import { OriginGuard } from './common/guards/origin.guard';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { AppCacheModule } from './cache/cache.module';
   controllers: [AppController],
   providers: [
     AppService,
+    { provide: APP_GUARD, useClass: OriginGuard },
     { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
 })

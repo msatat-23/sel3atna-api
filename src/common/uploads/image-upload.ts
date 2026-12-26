@@ -20,11 +20,7 @@ export const imageUpload = (folder: 'shops' | 'suppliers' | 'products'):
     MulterOptions => ({
 
         storage: diskStorage({
-            destination: (_req, _file, cb) => {
-                const dir = join(UPLOADS_DIR, folder);
-                mkdirSync(dir, { recursive: true });
-                cb(null, dir);
-            },
+            destination: (_req, _file, cb) => cb(null, join(UPLOADS_DIR, folder)),
             filename: (_req, file, cb) =>
                 cb(null, `${randomUUID()}${EXTENSIONS[file.mimetype]}`),
         }),
@@ -46,4 +42,10 @@ export const deleteImage = async (imagePath: string | null) => {
 
     await unlink(join(UPLOADS_DIR, imagePath)).catch(() => { });
 
+};
+
+export const createUploadDirs = () => {
+    for (const folder of ['shops', 'suppliers', 'products']) {
+        mkdirSync(join(UPLOADS_DIR, folder), { recursive: true });
+    }
 };
